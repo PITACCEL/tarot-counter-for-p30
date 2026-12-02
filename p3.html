@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#050b14">
+    <title>Persona 3 塔羅牌計數器</title>
+    <style>
+        /* 自訂字體大小變數，方便隨時調整卡牌名稱與數字大小 */
+        :root {
+            --name-size: 16px;
+            --num-size: 28px;
+            --box-height: 66px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background-color: #050b14;
+            background-image: radial-gradient(circle at 50% 25%, #0a2540 0%, #050b14 72%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #ffffff;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* 主容器：確保直向、橫向與桌機都能完整容納 5x2 網格與底部按鈕 */
+        .page-shell {
+            width: 100%;
+            max-width: 960px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            padding: 12px 10px 16px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* 5 列 x 2 欄 網格 */
+        .tarot-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-rows: repeat(5, minmax(0, 1fr));
+            gap: 10px 14px;
+            width: 100%;
+            flex: 1;
+            align-content: stretch;
+        }
+
+        /* 單組計數器：左三角形(-1) + 中間對話框(+1) + 右三角形(+1) */
+        .p3-counter-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+        }
+
+        /* 無框純色三角形按鈕 */
+        .btn-triangle {
+            width: 24px;
+            height: 36px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            padding: 0;
+            transition: transform 0.1s ease;
+        }
+
+            .btn-triangle:active {
+                transform: scale(0.76);
+            }
+
+        .triangle-icon {
+            width: 16px;
+            height: 16px;
+            fill: #00d2ff;
+            filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.75));
+        }
+
+        /* P3 不規則多角形對話框 */
+        .p3-texture-box {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            height: var(--box-height);
+            max-height: 100%;
+            background: linear-gradient(135deg, #0c3863 0%, #001830 100%);
+            clip-path: polygon(0% 12%, 100% 0%, 98% 80%, 100% 100%, 75% 88%, 0% 85%);
+            border: 2px solid #00d2ff;
+            box-shadow: 0 4px 14px rgba(0, 168, 255, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            transition: transform 0.12s ease, filter 0.25s ease, border-color 0.25s ease;
+        }
+
+            .p3-texture-box:active {
+                transform: scale(0.985);
+            }
+
+            /* 左上角藍色斜切裝飾塊 */
+            .p3-texture-box::after {
+                content: '';
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 26px;
+                height: 20px;
+                background: #00a8ff;
+                clip-path: polygon(0% 0%, 100% 25%, 78% 100%, 0% 82%);
+                opacity: 0.9;
+                pointer-events: none;
+            }
+
+        /* 對話框文字內容區 */
+        .p3-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            padding-left: 26%;
+            padding-right: 12%;
+            transform: translateY(1px);
+        }
+
+        /* 卡牌 / 社群名稱 */
+        .card-name {
+            font-size: var(--name-size);
+            font-weight: 900;
+            color: #ffffff;
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(0, 210, 255, 0.45);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.15;
+        }
+
+        /* 計數數字（0 ~ 3） */
+        .card-num-plain {
+            font-size: var(--num-size);
+            font-weight: 900;
+            color: #00d2ff;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            text-shadow: 2px 2px 0px #000, 0 0 10px rgba(0, 210, 255, 0.8);
+            display: inline-block;
+            line-height: 1;
+            flex-shrink: 0;
+            transition: color 0.25s ease, text-shadow 0.25s ease;
+        }
+
+        /* 滿分（3）時改為純白色高光與發光 */
+        .is-max .card-num-plain {
+            color: #ffffff;
+            text-shadow: 2px 2px 0px #000, 0 0 14px rgba(255, 255, 255, 0.95), 0 0 24px rgba(0, 210, 255, 0.75);
+        }
+
+        .is-max .p3-texture-box {
+            border-color: #ffffff;
+            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.65));
+        }
+
+        /* 數字變更彈跳動畫 */
+        .pop {
+            animation: popBounce 0.24s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popBounce {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.35);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 底部操作列：全部重置與返回首頁並排置中 */
+        .footer-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 10px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        .btn-reset,
+        .btn-back {
+            padding: 8px 20px;
+            font-size: 15px;
+            font-weight: 900;
+            border-radius: 8px;
+            border: 2px solid #00d2ff;
+            letter-spacing: 1px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.12s ease, background 0.2s ease;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #005691, #0088cc);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 168, 255, 0.35);
+        }
+
+            .btn-reset:active {
+                transform: scale(0.95);
+                background: #003d66;
+            }
+
+        .btn-back {
+            background: rgba(10, 25, 47, 0.85);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+            .btn-back:active {
+                transform: scale(0.95);
+                background: rgba(0, 168, 255, 0.35);
+            }
+
+        /* 📱 橫向模式（特別針對安卓 Chrome 顯示網址列時的矮高度視窗） */
+        @media (orientation: landscape) and (max-height: 540px) {
+            :root {
+                --name-size: 13px;
+                --num-size: 20px;
+                --box-height: 40px;
+            }
+
+            .page-shell {
+                padding: 4px 10px 6px 10px;
+            }
+
+            .tarot-grid {
+                gap: 3px 12px;
+            }
+
+            .p3-counter-wrapper {
+                gap: 4px;
+            }
+
+            .btn-triangle {
+                width: 18px;
+                height: 28px;
+            }
+
+            .triangle-icon {
+                width: 13px;
+                height: 13px;
+            }
+
+            .p3-content {
+                padding-left: 22%;
+                padding-right: 10%;
+            }
+
+            .footer-actions {
+                margin-top: 4px;
+                gap: 10px;
+            }
+
+            .btn-reset,
+            .btn-back {
+                padding: 4px 14px;
+                font-size: 12px;
+                border-radius: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <!-- 5x2 塔羅牌 / 社群計數器網格 -->
+        <main class="tarot-grid" id="tarotGrid" aria-label="Persona 3 社群計數器"></main>
+
+        <!-- 底部操作列：全部重置與返回首頁並排同一行 -->
+        <footer class="footer-actions">
+            <button type="button" class="btn-reset" onclick="resetAll()">全部重置 RESET</button>
+            <a href="index.html" class="btn-back">返回首頁 HOME</a>
+        </footer>
+    </div>
+
+    <script>
+        // 預設 10 張塔羅牌 / 社群名稱
+        const tarotCards = [
+            "愚者", "魔術師",
+            "正義", "女帝",
+            "信念", "戀人",
+            "死神", "星",
+            "戰車", "隱者"
+        ];
+
+        // 每張卡片的好感度計數（範圍 0 ~ 3）
+        let counts = Array(tarotCards.length).fill(0);
+        const gridContainer = document.getElementById('tarotGrid');
+
+        // 渲染 5x2 計數器網格
+        function renderGrid() {
+            try {
+                gridContainer.innerHTML = '';
+                tarotCards.forEach((name, index) => {
+                    const count = counts[index] ?? 0;
+                    const maxClass = count === 3 ? 'is-max' : '';
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = `p3-counter-wrapper ${maxClass}`;
+                    wrapper.id = `wrapper-${index}`;
+
+                    wrapper.innerHTML = `
+                            <button type="button" class="btn-triangle" aria-label="${name} 減 1" onclick="updateCount(${index}, -1, event)">
+                                <svg class="triangle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <polygon points="17,4 6,12 17,20"/>
+                                </svg>
+                            </button>
+
+                            <div class="p3-texture-box" role="button" tabindex="0" aria-label="${name} 加 1" onclick="updateCount(${index}, 1, event)">
+                                <div class="p3-content">
+                                    <span class="card-name">${name}</span>
+                                    <span class="card-num-plain" id="num-${index}">${count}</span>
+                                </div>
+                            </div>
+
+                            <button type="button" class="btn-triangle" aria-label="${name} 加 1" onclick="updateCount(${index}, 1, event)">
+                                <svg class="triangle-icon" viewBox="0 0 24 24" aria-hidden="true">
+                                    <polygon points="7,4 18,12 7,20"/>
+                                </svg>
+                            </button>
+                        `;
+
+                    gridContainer.appendChild(wrapper);
+                });
+            } catch (err) {
+                console.error('渲染網格時發生錯誤：', err);
+            }
+        }
+
+        // 更新單張卡片數值（0 ~ 3 循環）
+        function updateCount(index, delta, event) {
+            try {
+                if (event) event.stopPropagation();
+
+                let nextVal = (counts[index] ?? 0) + delta;
+                if (nextVal > 3) nextVal = 0;
+                if (nextVal < 0) nextVal = 3;
+                counts[index] = nextVal;
+
+                const numElem = document.getElementById(`num-${index}`);
+                const wrapperElem = document.getElementById(`wrapper-${index}`);
+                if (!numElem || !wrapperElem) return;
+
+                numElem.textContent = String(nextVal);
+                wrapperElem.classList.toggle('is-max', nextVal === 3);
+
+                numElem.classList.remove('pop');
+                void numElem.offsetWidth;
+                numElem.classList.add('pop');
+            } catch (err) {
+                console.error('更新計數時發生錯誤：', err);
+            }
+        }
+
+        // 全部重置為 0
+        function resetAll() {
+            try {
+                counts = Array(tarotCards.length).fill(0);
+                renderGrid();
+            } catch (err) {
+                console.error('重置計數時發生錯誤：', err);
+            }
+        }
+
+        renderGrid();
+    </script>
+</body>
+</html>

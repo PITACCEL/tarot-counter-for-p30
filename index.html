@@ -3,365 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>塔羅牌計數器</title>
+    <title>Persona 社群好感度計數器</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        /* 預設主題配色變數 */
-        :root {
-            --bg-color: #8E8E8E;
-            --card-bg: #18181b;
-            --border-color: #f43f5e;
-            --text-color: #f43f5e;
-            --btn-bg: #27272a;
-        }
-
-        /* P3 藍風主題 */
-        body.theme-p3 {
-            --bg-color: #2894FF;
-            --border-color: #38bdf8;
-            --text-color: #38bdf8;
-        }
-
-        /* P4 黃風主題 */
-        body.theme-p4 {
-            --bg-color: #F9F900;
-            --border-color: #facc15;
-            --text-color: #facc15;
-        }
-
-        /* P5 紅風主題 */
-        body.theme-p5 {
-            --bg-color: #750000;
-            --border-color: #f43f5e;
-            --text-color: #f43f5e;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
-            background-color: var(--bg-color);
-            color: #f1f1f3;
+            background-color: #111;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            padding:25px 5px;
             display: flex;
+            flex-direction: column;
+            align-items: center;
             justify-content: center;
-            align-items: flex-start; /* 貼頂對齊，消除下方空隙 */
             min-height: 100vh;
-            transition: background-color 0.3s ease;
+            color: #fff;
+            padding: 20px;
         }
-
-        .page-wrapper {
-            width: 100%;
-            max-width: 1100px;
+        h1 { margin-bottom: 30px; letter-spacing: 2px; text-align: center; }
+        .menu-grid {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-        }
-
-        /* 1. 首頁風格選擇區 */
-        #home-view {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 90vh;
             gap: 20px;
-        }
-
-        .home-title {
-            font-size: 50px;
-            font-weight: bold;
-            color: #ffffff;
-            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
-        }
-
-        .style-btn-group {
-            display: flex;
-            gap: 16px;
-        }
-
-        .style-btn {
-            background: #18181b;
-            border: 3px solid var(--border-color);
-            border-radius: 14px;
-            padding: 16px 28px;
-            font-size: 20px;
-            font-weight: bold;
-            color: var(--text-color);
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-            transition: transform 0.1s ease, background-color 0.2s ease;
-        }
-
-            .style-btn:active {
-                transform: scale(0.95);
-                background: var(--border-color);
-                color: #0d0d0f;
-            }
-
-        /* 2. 計數器主畫面 (預設隱藏) */
-        #app-view {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        /* 網格排版 */
-        .cards-grid {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 6px;
-        }
-
-        /* 卡片單元 */
-        .card-unit {
-            background: var(--card-bg);
-            border: 2px solid #3f3f46;
-            border-radius: 10px;
-            padding: 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            gap: 2px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
-        }
-
-        /* 卡片標題與自訂輸入框 */
-        .title-box {
-            font-size: 38px;
-            font-weight: bold;
-            color: var(--text-color);
-            text-align: center;
             width: 100%;
+            max-width: 360px;
         }
-
-        .custom-title-input {
-            width: 90%;
-            background: transparent;
-            border: none;
-            border-bottom: 1px dashed var(--border-color);
-            color: var(--text-color);
-            font-size: 38px;
-            font-weight: bold;
-            text-align: center;
-            outline: none;
-            padding: 1px 0;
-        }
-
-        /* 巨型數字按鈕 */
-        .num-btn {
-            width: 100%;
-            height: 64px;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
+        .btn-entry {
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 45px;
+            height: 70px;
+            font-size: 24px;
             font-weight: 900;
-            color: var(--text-color);
-            background: var(--btn-bg);
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.1s ease, background-color 0.2s ease, color 0.2s ease;
-            box-shadow: 0 0 6px rgba(0,0,0,0.3);
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: transform 0.2s ease, filter 0.2s ease;
+            color: #fff;
+            letter-spacing: 2px;
         }
-
-            .num-btn:active {
-                transform: scale(0.94);
-                background: var(--border-color);
-                color: #0d0d0f;
-            }
-
-        .status-box {
-            min-height: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .completed-mark {
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 9px;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        /* 底部按鈕區 */
-        .footer-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 2px;
-        }
-
-        .action-btn {
-            background: #18181b;
-            border: 2px solid var(--border-color);
-            border-radius: 8px;
-            padding: 4px 10px;
-            text-align: center;
-            cursor: pointer;
-            user-select: none;
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-            transition: background 0.2s ease;
-        }
-
-            .action-btn:active {
-                background: #27272a;
-            }
-
-        .action-title {
-            color: var(--text-color);
-            font-weight: bold;
-            font-size: 11px;
-        }
-
-        .action-desc {
-            font-size: 8px;
-            color: #a1a1aa;
-            margin-top: 1px;
-        }
+        .btn-entry:active { transform: scale(0.95); }
+        .btn-p3 { background: linear-gradient(135deg, #002b5c, #0077c8); border: 2px solid #00a8ff; }
+        .btn-p4 { background: linear-gradient(135deg, #d4a000, #ffe600); color: #000; border: 2px solid #fff; }
+        .btn-p5 { background: linear-gradient(135deg, #750000, #e11d48); border: 2px solid #ff4d4d; }
     </style>
 </head>
-<body class="theme-p5">
-
-    <div class="page-wrapper">
-
-        <!-- 1. 首頁風格選擇 -->
-        <div id="home-view">
-            <div class="home-title">請選擇牌組</div>
-            <div class="style-btn-group">
-                <button class="style-btn" onclick="selectTheme('p3')">P3 藍</button>
-                <button class="style-btn" onclick="selectTheme('p4')">P4 黃</button>
-                <button class="style-btn" onclick="selectTheme('p5')">P5 紅</button>
-            </div>
-        </div>
-
-        <!-- 2. 計數器主畫面 -->
-        <div id="app-view">
-            <div class="cards-grid" id="cards-container">
-                <!-- 卡片由 JS 動態生成 -->
-            </div>
-
-            <!-- 底部控制按鈕區 -->
-            <div class="footer-area">
-                <div class="action-btn" onclick="goHome()">
-                    <div class="action-title">返回首頁</div>
-                    <div class="action-desc">(重新選擇)</div>
-                </div>
-                <div class="action-btn" onclick="resetAllCounts()">
-                    <div class="action-title">重置按鈕</div>
-                    <div class="action-desc">(數字回到0)</div>
-                </div>
-            </div>
-        </div>
-
+<body>
+    <h1>PERSONA TAROT COUNTER</h1>
+    <div class="menu-grid">
+        <a href="p3.html" class="btn-entry btn-p3">PERSONA 3 (藍)</a>
+        <a href="p4.html" class="btn-entry btn-p4">PERSONA 4 (黃)</a>
+        <a href="p5.html" class="btn-entry btn-p5">PERSONA 5 (紅)</a>
     </div>
-
-    <script>
-        // 設定各風格對應的塔羅牌組
-        var themeData = {
-            p3: ["愚者", "永劫", "愛情", "女帝", "女教皇", "死神", "正義", "隱者", "命運", "自由格"],
-            p4: ["自由格", "自由格", "自由格", "自由格", "自由格", "自由格", "自由格","自由格", "自由格", "自由格"],
-            p5: ["愚者", "魔術師", "正義", "女帝", "信念", "愛情", "死神", "星", "隱者", "自由格"]
-        };
-
-        var currentTheme = 'p5';
-        var counts = [];
-
-        function selectTheme(theme) {
-            currentTheme = theme;
-            document.body.className = 'theme-' + theme;
-
-            // 💡 初始化數字陣列全部改為從 0 開始
-            counts = new Array(themeData[theme].length).fill(0);
-
-            // 渲染塔羅牌卡片
-            renderCards();
-
-            // 畫面切換
-            document.getElementById('home-view').style.display = 'none';
-            document.getElementById('app-view').style.display = 'flex';
-        }
-
-        function renderCards() {
-            var container = document.getElementById('cards-container');
-            var list = themeData[currentTheme];
-            var html = '';
-
-            // 根據卡片數量自動調整網格欄數
-            if (list.length <= 8) {
-                container.style.gridTemplateColumns = 'repeat(4, 1fr)';
-            } else {
-                container.style.gridTemplateColumns = 'repeat(5, 1fr)';
-            }
-
-            for (var i = 0; i < list.length; i++) {
-                var titleContent = list[i];
-
-                // 「自由格」渲染成輸入框
-                if (titleContent === "自由格") {
-                    titleContent = '<input type="text" class="custom-title-input" value="自由格" onclick="event.stopPropagation()">';
-                }
-
-                html += '<div class="card-unit">' +
-                    '<div class="title-box">' + titleContent + '</div>' +
-                    '<div class="num-btn" id="btn-' + i + '" onclick="addCount(' + i + ')">' + counts[i] + '</div>' +
-                    '<div class="status-box" id="status-' + i + '">' +
-                    (counts[i] === 3 ? '<span class="completed-mark">【等級已達最高】</span>' : '') +
-                    '</div>' +
-                    '</div>';
-            }
-
-            container.innerHTML = html;
-        }
-
-        function goHome() {
-            document.getElementById('app-view').style.display = 'none';
-            document.getElementById('home-view').style.display = 'flex';
-        }
-
-        function addCount(index) {
-            // 💡 0 到 3 循環邏輯：滿 3 歸 0，否則 +1
-            if (counts[index] >= 3) {
-                counts[index] = 0;
-            } else {
-                counts[index] = counts[index] + 1;
-            }
-            refreshView(index);
-        }
-
-        function resetAllCounts() {
-            // 💡 全部重置為 0
-            for (var i = 0; i < counts.length; i++) {
-                counts[i] = 0;
-                refreshView(i);
-            }
-        }
-
-        function refreshView(index) {
-            var btn = document.getElementById('btn-' + index);
-            var status = document.getElementById('status-' + index);
-
-            if (btn) {
-                btn.innerHTML = counts[index];
-            }
-
-            if (status) {
-                if (counts[index] === 3) {
-                    status.innerHTML = '<span class="completed-mark">【等級已達最高】</span>';
-                } else {
-                    status.innerHTML = '';
-                }
-            }
-        }
-    </script>
-
 </body>
 </html>
