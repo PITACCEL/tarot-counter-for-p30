@@ -7,12 +7,12 @@
     <style>
         /* 🎯 統一在這裡調整字體大小，直向與橫向分開控制 */
         :root {
-            /* 【直向模式】字體大小（已最佳化防截斷比例） */
-            --name-size: 13px;
-            --num-size: 24px;
+            /* 【直向模式】字體大小 */
+            --name-size: 16px;
+            --num-size: 28px;
             /* 【橫向模式】字體大小（安卓打橫時改這裡就會跟著變） */
-            --name-size-landscape: 26px;
-            --num-size-landscape: 46px;
+            --name-size-landscape: 28px;
+            --num-size-landscape: 42px;
         }
 
         * {
@@ -39,7 +39,7 @@
         .tarot-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 12px 8px;
+            gap: 14px 16px;
             width: 100%;
             max-width: 900px;
             justify-content: center;
@@ -51,14 +51,14 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 2px;
+            gap: 6px;
             width: 100%;
             min-width: 0;
         }
 
         /* 無框純三角形按鈕 (-1 / +1) */
         .btn-triangle {
-            width: 22px;
+            width: 24px;
             height: 40px;
             background: transparent;
             border: none;
@@ -76,8 +76,8 @@
             }
 
         .triangle-icon {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             fill: #00d2ff;
             filter: drop-shadow(0 0 6px rgba(0, 210, 255, 0.8));
         }
@@ -128,20 +128,20 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 4px;
+            gap: 8px;
             width: 100%;
             height: 100%;
-            padding-left: 15%;
-            padding-right: 10%;
+            padding-left: 8%;
+            padding-right: 12%;
             transform: translateY(2px);
         }
 
-        /* 卡牌名稱（前 8 格固定牌名用） */
+        /* 卡牌名稱（前 8 格固定格用） */
         .card-name {
             font-size: var(--name-size);
             font-weight: 900;
             color: #ffffff;
-            letter-spacing: 0px;
+            letter-spacing: 1px;
             text-shadow: 1px 1px 3px #000, 0 0 8px rgba(0, 210, 255, 0.5);
             white-space: nowrap;
             min-width: 0;
@@ -153,7 +153,7 @@
         .card-select {
             font-size: var(--name-size);
             font-weight: 900;
-            letter-spacing: 0px;
+            letter-spacing: 0.5px;
             color: #ffffff;
             background: transparent;
             border: none;
@@ -167,12 +167,12 @@
             text-shadow: 1px 1px 3px #000, 0 0 8px rgba(0, 210, 255, 0.5);
         }
 
-        .card-select option {
-            background: #002244;
-            color: #ffffff;
-        }
+            .card-select option {
+                background: #002244;
+                color: #ffffff;
+            }
 
-        /* 無框大數字（讀取 --num-size 變數） */
+        /* 無框大數字（讀取 --num-size 變數，永遠不被擠掉） */
         .card-num-plain {
             font-size: var(--num-size);
             font-weight: 900;
@@ -202,9 +202,17 @@
         }
 
         @keyframes popBounce {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.4); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.4);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
 
         /* 底部操作列：將重置與返回首頁並排置中 */
@@ -269,18 +277,13 @@
                 max-width: 100%;
             }
 
-            .p3-counter-wrapper {
-                gap: 6px;
-            }
-
             .p3-texture-box {
-                height: 60px;
+                height: 45px;
             }
 
             .p3-content {
                 padding-left: 22%;
                 padding-right: 10%;
-                gap: 8px;
             }
 
             .card-name,
@@ -330,21 +333,21 @@
     <script>
         // 下方兩格下拉選單的選項（想加/改選項改這裡即可）
         const dropdownCardOptions = [
-            "隱　者","太　陽","戰　車","月　亮", "皇　帝", "教　皇",
-            "命　運", "力　量", "倒吊男", "剛　毅", "惡　魔",
-            "塔",   "審　判", "世　界", "節　制"
+            "戰　車", "隱　者", "女教皇", "皇　帝", "法　王",
+            "命　運", "剛　毅", "倒　吊", "死　神", "節　制",
+            "悪　魔", "塔", "月", "太　陽", "審　判",
         ];
 
         // 前 8 格固定，最後 2 格（index 8、9）改為下拉式選單
-        const tarotCards = [
+          const tarotCards = [
             { id: 0, name: "愚　者" },
             { id: 1, name: "戀　愛" },
             { id: 2, name: "永　劫" },
             { id: 3, name: "女　帝" },
-            { id: 4, name: "命　運" },
+            { id: 4, name: "死　神" },
             { id: 5, name: "女教皇" },
             { id: 6, name: "正　義" },
-            { id: 7, name: "死　神" },
+            { id: 7, name: "命　運" },
             { id: 8, name: "", isDropdown: true, customText: "" },
             { id: 9, name: "", isDropdown: true, customText: "" }
         ];
@@ -385,7 +388,7 @@
                     const hasCustom = Boolean(card.customText) && card.name === card.customText;
                     const currentVal = card.name || "";
                     const optionsHtml = [
-                        `<option value="" ${currentVal === "" ? "selected" : ""}>請選擇</option>`,
+                        `<option value="" ${currentVal === "" ? "selected" : ""}>☆</option>`,
                         ...dropdownCardOptions.map(opt =>
                             `<option value="${opt}" ${currentVal === opt && !hasCustom ? "selected" : ""}>${opt}</option>`
                         ),
