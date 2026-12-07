@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Persona 4 塔羅牌計數器</title>
     <style>
+        /* 🎯 統一在這裡調整字體大小，直向與橫向分開控制 */
+        :root {
+            /* 【直向模式】字體大小 */
+            --name-size: 16px;
+            --num-size: 28px;
+            /* 【橫向模式】字體大小（安卓打橫時改這裡就會跟著變） */
+            --name-size-landscape: 26px;
+            --num-size-landscape: 42px;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
@@ -20,243 +30,293 @@
             justify-content: flex-start;
             align-items: center;
             min-height: 100dvh;
-            padding: 14px 10px 36px 10px;
+            padding: 15px 10px 40px 10px;
             user-select: none;
             overflow-x: hidden;
         }
 
-        /* 雙欄網格 */
+        /* 5x2 網格容器 */
         .tarot-grid {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px 10px;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 16px;
             width: 100%;
-            max-width: 920px;
-            margin-bottom: 16px;
+            max-width: 900px;
+            justify-content: center;
+            margin-bottom: 15px;
         }
 
+        /* 單個卡牌列容器 */
         .p4-counter-wrapper {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 4px;
+            gap: 6px;
             width: 100%;
             min-width: 0;
         }
 
-        /* 左右三角形按鈕 */
+        /* 無框純三角形按鈕 (-1 / +1) */
         .btn-triangle {
-            width: 22px;
-            height: 36px;
+            width: 24px;
+            height: 40px;
             background: transparent;
             border: none;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            flex-shrink: 0;
             transition: transform 0.1s ease;
+            flex-shrink: 0;
+            padding: 0;
         }
 
-        .btn-triangle:active {
-            transform: scale(0.78);
-        }
+            .btn-triangle:active {
+                transform: scale(0.75);
+            }
 
         .triangle-icon {
-            width: 16px;
-            height: 16px;
+            width: 18px;
+            height: 18px;
             fill: #ffe600;
-            filter: drop-shadow(0 0 6px rgba(255, 230, 0, 0.75));
+            filter: drop-shadow(0 0 6px rgba(255, 230, 0, 0.8));
         }
 
-        /* 框框設為 Container，字體跟著框框寬度 (cqi) 縮放 */
+        /* P4 對話框本體 */
         .p4-texture-box {
-            container-type: inline-size;
             position: relative;
             flex: 1;
             min-width: 0;
-            aspect-ratio: 3.1 / 1;
-            min-height: 48px;
-            max-height: 100px;
+            height: 88px;
+            background: #2b2400;
             cursor: pointer;
             display: flex;
             align-items: center;
-            background: linear-gradient(135deg, #4d4000 0%, #1f1a00 100%);
+            clip-path: polygon(0% 12%, 100% 0%, 98% 80%, 100% 100%, 75% 88%, 0% 85%);
             border: 2px solid #ffe600;
-            box-shadow: 0 4px 14px rgba(255, 230, 0, 0.28);
-            overflow: hidden;
-            transition: filter 0.25s ease, border-color 0.25s ease;
+            box-shadow: 0 4px 15px rgba(255, 230, 0, 0.35);
+            transition: transform 0.15s ease, filter 0.3s ease, border-color 0.3s ease;
         }
 
-        /* 內部左右兩區 + 中間斜線分隔 */
+            /* 內部暖黃漸層背景 */
+            .p4-texture-box::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(135deg, #4d4000 0%, #1f1a00 100%);
+                z-index: 1;
+            }
+
+            /* 左上角突出的亮黃色小標籤裝飾 */
+            .p4-texture-box::after {
+                content: '';
+                position: absolute;
+                left: -4px;
+                top: -6px;
+                width: 28px;
+                height: 22px;
+                background: #ffe600;
+                clip-path: polygon(0% 0%, 100% 30%, 80% 100%, 0% 80%);
+                z-index: 3;
+                box-shadow: 0 0 6px rgba(255, 230, 0, 0.8);
+            }
+
+        /* 內容定位 */
         .p4-content {
             position: relative;
-            z-index: 2;
-            display: grid;
-            grid-template-columns: 1.52fr 1fr;
-            align-items: center;
-            width: 100%;
-            height: 100%;
-        }
-
-        /* 左側牌名區（含斜線分隔） */
-        .name-zone {
-            position: relative;
-            height: 100%;
+            z-index: 4;
             display: flex;
             align-items: center;
-            justify-content: flex-start;
-            padding-left: 5cqi;
-            padding-right: 6cqi;
-            min-width: 0;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+            height: 100%;
+            padding-left: 24%;
+            padding-right: 12%;
+            transform: translateY(2px);
         }
 
-        /* 斜線分隔線 */
-        .name-zone::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            right: 0;
-            width: 2px;
-            background: #ffe600;
-            opacity: 0.75;
-            transform: skewX(-22deg);
-        }
-
+        /* 卡牌名稱（0~9 固定格用） */
         .card-name {
-            font-size: clamp(14px, 10.5cqi, 36px);
+            font-size: var(--name-size);
             font-weight: 900;
             color: #ffffff;
-            letter-spacing: 0.02em;
-            line-height: 1.05;
-            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(255, 230, 0, 0.45);
+            letter-spacing: 1px;
+            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(255, 230, 0, 0.5);
             white-space: nowrap;
             min-width: 0;
-            max-width: 100%;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        /* 第 10 格下拉選單：純白、無框、透明底、隱藏原生箭頭避免擠壓 */
+        /* 第 10 格下拉式選單：純白字體、無框線、透明底、隱藏原生箭頭 */
         .card-select {
             -webkit-appearance: none;
             -moz-appearance: none;
             appearance: none;
-            font-size: clamp(13px, 9.2cqi, 32px);
+            font-size: var(--name-size);
             font-weight: 900;
-            letter-spacing: 0.02em;
-            line-height: 1.05;
+            letter-spacing: 0.5px;
             color: #ffffff;
             background: transparent;
             border: none;
             border-radius: 0;
-            outline: none;
-            box-shadow: none;
-            cursor: pointer;
             padding: 0;
             min-width: 0;
             max-width: 100%;
-            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(255, 230, 0, 0.45);
+            cursor: pointer;
+            outline: none;
+            box-shadow: none;
+            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(255, 230, 0, 0.5);
         }
 
-        .card-select option {
-            background: #2b2400;
-            color: #ffffff;
-            font-size: 16px;
-        }
+            .card-select option {
+                background: #2b2400;
+                color: #ffffff;
+            }
 
-        /* 右側數字區 */
-        .num-zone {
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0 3cqi;
-            min-width: 0;
-        }
-
+        /* 無框大數字（讀取 --num-size 變數，永遠不被擠掉） */
         .card-num-plain {
-            font-size: clamp(20px, 16cqi, 52px);
+            font-size: var(--num-size);
             font-weight: 900;
             color: #ffe600;
             font-family: monospace, sans-serif;
-            line-height: 1;
-            text-shadow: 2px 2px 0px #000, 0 0 10px rgba(255, 230, 0, 0.75);
-            transition: color 0.25s ease, text-shadow 0.25s ease;
+            text-shadow: 2px 2px 0px #000, 0 0 10px rgba(255, 230, 0, 0.8);
+            display: inline-block;
+            flex-shrink: 0;
+            text-align: right;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
         }
 
+        /* 滿分 3 時的純白色高亮發光特效 */
         .is-max .card-num-plain {
             color: #ffffff;
-            text-shadow: 2px 2px 0px #000, 0 0 14px rgba(255, 255, 255, 0.9);
+            text-shadow: 2px 2px 0px #000, 0 0 14px rgba(255, 255, 255, 0.9), 0 0 25px rgba(255, 230, 0, 0.7);
         }
 
         .is-max .p4-texture-box {
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.6));
             border-color: #ffffff;
-            filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.55));
         }
 
+        /* 數字彈跳動畫 */
         .pop {
             animation: popBounce 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
         @keyframes popBounce {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.35); }
-            100% { transform: scale(1); }
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.4);
+            }
+
+            100% {
+                transform: scale(1);
+            }
         }
 
+        /* 底部操作列：將重置與返回首頁並排置中 */
         .footer-actions {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 15px;
+            margin-top: 10px;
             width: 100%;
-        }
-
-        .btn-reset,
-        .btn-back {
-            font-weight: 900;
-            font-size: 14px;
-            padding: 8px 18px;
-            border-radius: 8px;
-            letter-spacing: 1px;
-            cursor: pointer;
-            text-decoration: none;
         }
 
         .btn-reset {
             background: linear-gradient(135deg, #b39b00, #e6c200);
             color: #000000;
             border: 2px solid #ffe600;
+            padding: 8px 20px;
+            font-size: 15px;
+            font-weight: 900;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(255, 230, 0, 0.35);
+            letter-spacing: 1px;
+            transition: background 0.2s ease, transform 0.1s ease;
         }
+
+            .btn-reset:active {
+                transform: scale(0.95);
+                background: #806e00;
+            }
 
         .btn-back {
-            background: rgba(43, 36, 0, 0.85);
             color: #ffffff;
+            text-decoration: none;
+            font-weight: 900;
+            font-size: 15px;
+            padding: 8px 20px;
             border: 2px solid #ffe600;
+            border-radius: 8px;
+            background: rgba(43, 36, 0, 0.8);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            letter-spacing: 1px;
+            display: inline-block;
+            text-align: center;
+            transition: transform 0.1s ease, background-color 0.2s ease;
         }
 
-        /* 橫向時微調外距與最大高度，維持同比例 */
+            .btn-back:active {
+                transform: scale(0.95);
+                background: rgba(255, 230, 0, 0.35);
+            }
+
+        /* 📱 安卓／手機【橫向狀態 (Landscape)】防遮擋最佳化 */
         @media (orientation: landscape) {
             body {
-                padding: 6px 12px 12px 12px;
+                padding: 4px 10px 8px 10px;
             }
 
             .tarot-grid {
-                gap: 6px 14px;
-                margin-bottom: 8px;
-                max-width: 980px;
+                gap: 3px 12px;
+                margin-bottom: 4px;
+                max-width: 100%;
             }
 
             .p4-texture-box {
-                aspect-ratio: 3.6 / 1;
-                max-height: 64px;
+                height: 45px;
             }
 
-            .footer-actions .btn-reset,
-            .footer-actions .btn-back {
-                padding: 4px 14px;
+            .p4-content {
+                padding-left: 22%;
+                padding-right: 10%;
+            }
+
+            .card-name,
+            .card-select {
+                font-size: var(--name-size-landscape);
+                letter-spacing: 0.5px;
+            }
+
+            .card-num-plain {
+                font-size: var(--num-size-landscape);
+            }
+
+            .btn-triangle {
+                width: 18px;
+                height: 28px;
+            }
+
+            .triangle-icon {
+                width: 14px;
+                height: 14px;
+            }
+
+            .footer-actions {
+                margin-top: 2px;
+                gap: 10px;
+            }
+
+            .btn-reset,
+            .btn-back {
+                padding: 3px 14px;
                 font-size: 12px;
             }
         }
@@ -264,30 +324,35 @@
 </head>
 <body>
 
+    <!-- 5x2 網格容器 -->
     <div class="tarot-grid" id="tarotGrid"></div>
 
+    <!-- 底部操作區域：重置按鈕與返回首頁並排同一行 -->
     <div class="footer-actions">
         <button class="btn-reset" onclick="resetAll()">全部重置 RESET</button>
         <a href="index.html" class="btn-back">返回首頁 HOME</a>
     </div>
 
     <script>
+        // 第 10 格下拉選單的選項（想加/改選項改這裡即可）
         const tenthCardOptions = [
-            "女　帝", "皇　帝", "法　王", "隱　者", "剛　毅",
-            "倒　吊", "死 神", "節　制", "悪　魔", "塔",
-            "月", "太　陽", "審　判", "道化師"
+            "女帝", "皇帝", "法王", "隱者", "剛毅",
+            "倒吊者", "死神", "節制", "悪魔", "塔",
+            "月", "太陽", "審判", "道化師"
         ];
 
+
+        // 0 ~ 9 維持原本固定 10 張，第 10 格（index 9）改為下拉選單
         const tarotCards = [
-            { id: 0, name: "愚　者" },
-            { id: 1, name: "魔 術 師" },
-            { id: 2, name: "女 教 皇" },
-            { id: 3, name: "戰　車" },
-            { id: 4, name: "星　星" },
-            { id: 5, name: "命　運" },
-            { id: 6, name: "正　義" },
-            { id: 7, name: "永　劫" },
-            { id: 8, name: "戀　愛" },
+            { id: 0, name: "愚 者" },
+            { id: 1, name: "魔術師" },
+            { id: 2, name: "女教皇" },
+            { id: 3, name: "戰 車" },
+            { id: 4, name: "星 星" },
+            { id: 5, name: "命 運" },
+            { id: 6, name: "正 義" },
+            { id: 7, name: "永 劫" },
+            { id: 8, name: "戀 愛" },
             { id: 9, name: "", isDropdown: true, customText: "" }
         ];
 
@@ -322,11 +387,12 @@
 
                 let nameHtml = `<span class="card-name">${card.name}</span>`;
 
+                // 只有第 10 格（index === 9）渲染成下拉式選單
                 if (index === 9 && card.isDropdown) {
                     const hasCustom = Boolean(card.customText);
                     const currentVal = card.name || "";
                     const optionsHtml = [
-                        `<option value="" ${currentVal === "" ? "selected" : ""}>☆</option>`,
+                        `<option value="" ${currentVal === "" ? "selected" : ""}>一☆一</option>`,
                         ...tenthCardOptions.map(opt =>
                             `<option value="${opt}" ${currentVal === opt && !hasCustom ? "selected" : ""}>${opt}</option>`
                         ),
@@ -337,36 +403,34 @@
                     ].join("");
 
                     nameHtml = `
-                        <select class="card-select"
-                            onclick="event.stopPropagation()"
-                            onchange="handleTenthChange(this.value, event)">
-                            ${optionsHtml}
-                        </select>
-                    `;
+                                <select class="card-select"
+                                    onclick="event.stopPropagation()"
+                                    onchange="handleTenthChange(this.value, event)">
+                                    ${optionsHtml}
+                                </select>
+                            `;
                 }
 
                 wrapper.innerHTML = `
-                    <button class="btn-triangle" onclick="updateCount(${index}, -1)">
-                        <svg class="triangle-icon" viewBox="0 0 24 24">
-                            <polygon points="17,4 6,12 17,20"/>
-                        </svg>
-                    </button>
+                            <button class="btn-triangle" onclick="updateCount(${index}, -1)">
+                                <svg class="triangle-icon" viewBox="0 0 24 24">
+                                    <polygon points="17,4 6,12 17,20"/>
+                                </svg>
+                            </button>
 
-                    <div class="p4-texture-box" onclick="updateCount(${index}, 1)">
-                        <div class="p4-content">
-                            <div class="name-zone">${nameHtml}</div>
-                            <div class="num-zone">
-                                <span class="card-num-plain" id="num-${index}">${count}</span>
+                            <div class="p4-texture-box" onclick="updateCount(${index}, 1)">
+                                <div class="p4-content">
+                                    ${nameHtml}
+                                    <span class="card-num-plain" id="num-${index}">${count}</span>
+                                </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <button class="btn-triangle" onclick="updateCount(${index}, 1)">
-                        <svg class="triangle-icon" viewBox="0 0 24 24">
-                            <polygon points="7,4 18,12 7,20"/>
-                        </svg>
-                    </button>
-                `;
+                            <button class="btn-triangle" onclick="updateCount(${index}, 1)">
+                                <svg class="triangle-icon" viewBox="0 0 24 24">
+                                    <polygon points="7,4 18,12 7,20"/>
+                                </svg>
+                            </button>
+                        `;
                 gridContainer.appendChild(wrapper);
             });
         }
