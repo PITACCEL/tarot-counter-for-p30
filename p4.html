@@ -259,7 +259,7 @@
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
             width: 100%;
-            max-width: 380px; /* 控制整組按鈕的最大寬度，可依喜好調整 */
+            max-width: 380px;
         }
 
         .btn-reset,
@@ -339,27 +339,26 @@
     </footer>
 
     <script>
-        const STORAGE_KEY = "p4_tarot_counter_v2";
+        const STORAGE_KEY = "p4_tarot_counter_v3";
 
         // 第 10 格下拉選單的選項（想加/改選項改這裡即可）
         const tenthCardOptions = [
-            "女　帝", "皇　帝", "法　王", "隱　者", "剛　毅",
-            "倒吊者", "死　神", "節　制", "悪　魔", "塔",
-            "月", "太　陽", "審　判", "道化師"
+            "女 帝", "皇 帝", "法 王", "隱 者", "剛 毅",
+            "倒吊者", "死 神", "節 制", "悪 魔", "塔",
+            "月", "太 陽", "審 判", "道化師"
         ];
 
-
-        // 0 ~ 9 維持原本固定 10 張，第 10 格（index 9）改為下拉選單
+        // 0 ~ 9 固定 10 張，第 10 格（index 9）為下拉選單
         const tarotCards = [
-            { id: 0, name: "愚　者" },
-            { id: 1, name: "魔術師" },
-            { id: 2, name: "女教皇" },
-            { id: 3, name: "戰　車" },
-            { id: 4, name: "星　星" },
-            { id: 5, name: "命　運" },
-            { id: 6, name: "正　義" },
-            { id: 7, name: "永　劫" },
-            { id: 8, name: "戀　愛" },
+            { id: 0, name: "愚 者", isDropdown: false, customText: "" },
+            { id: 1, name: "魔術師", isDropdown: false, customText: "" },
+            { id: 2, name: "女教皇", isDropdown: false, customText: "" },
+            { id: 3, name: "戰 車", isDropdown: false, customText: "" },
+            { id: 4, name: "星 星", isDropdown: false, customText: "" },
+            { id: 5, name: "命 運", isDropdown: false, customText: "" },
+            { id: 6, name: "正 義", isDropdown: false, customText: "" },
+            { id: 7, name: "永 劫", isDropdown: false, customText: "" },
+            { id: 8, name: "戀 愛", isDropdown: false, customText: "" },
             { id: 9, name: "", isDropdown: true, customText: "" }
         ];
 
@@ -377,8 +376,8 @@
                 }
             } catch (e) { }
             return {
-                counts: Array(defaultCards.length).fill(0),
-                cards: JSON.parse(JSON.stringify(defaultCards))
+                counts: Array(tarotCards.length).fill(0),
+                cards: JSON.parse(JSON.stringify(tarotCards))
             };
         }
 
