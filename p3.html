@@ -53,6 +53,7 @@
             justify-content: center;
             gap: 6px;
             width: 100%;
+            min-width: 0;
         }
 
         /* 無框純三角形按鈕 (-1 / +1) */
@@ -127,6 +128,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 8px;
             width: 100%;
             height: 100%;
             padding-left: 6%;
@@ -142,7 +144,36 @@
             letter-spacing: 1px;
             text-shadow: 1px 1px 3px #000, 0 0 8px rgba(0, 210, 255, 0.5);
             white-space: nowrap;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
+
+        /* 最後兩格下拉式選單：純白字體、無框線、透明底、隱藏原生箭頭 */
+        .card-select {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            font-size: var(--name-size);
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0;
+            min-width: 0;
+            max-width: 100%;
+            cursor: pointer;
+            outline: none;
+            box-shadow: none;
+            text-shadow: 1px 1px 3px #000, 0 0 8px rgba(0, 210, 255, 0.5);
+        }
+
+            .card-select option {
+                background: #002244;
+                color: #ffffff;
+            }
 
         /* 無框大數字（讀取 --num-size 變數） */
         .card-num-plain {
@@ -152,6 +183,7 @@
             font-family: monospace, sans-serif;
             text-shadow: 2px 2px 0px #000, 0 0 10px rgba(0, 210, 255, 0.8);
             display: inline-block;
+            flex-shrink: 0;
             transition: color 0.3s ease, text-shadow 0.3s ease;
         }
 
@@ -257,7 +289,8 @@
             }
 
             /* 改用 :root 的橫向專屬變數，不再寫死 */
-            .card-name {
+            .card-name,
+            .card-select {
                 font-size: var(--name-size-landscape);
                 letter-spacing: 0.5px;
             }
@@ -301,6 +334,14 @@
     </div>
 
     <script>
+        // 最後兩格下拉選單的選項（想加/改選項改這裡即可）
+        const dropdownCardOptions = [
+            "戰　車", "隱　者", "皇　帝", "法　王",
+            "命　運", "剛　毅", "倒　吊", "死　神", "節　制",
+            "悪　魔", "高　塔", "月　亮", "太　陽", "星　星", "審　判"
+        ];
+
+        // 前 8 格固定，最後兩格（index 8、9）改為下拉式選單
         const tarotCards = [
             { id: 0, name: "愚　者" },
             { id: 1, name: "戀　愛" },
@@ -310,12 +351,28 @@
             { id: 5, name: "女教皇" },
             { id: 6, name: "正　義" },
             { id: 7, name: "命　運" },
-            { id: 8, name: "星　星" },
-            { id: 9, name: "隱　者" }
+            { id: 8, name: "", isDropdown: true, customText: "" },
+            { id: 9, name: "", isDropdown: true, customText: "" }
         ];
 
         let counts = Array(tarotCards.length).fill(0);
         const gridContainer = document.getElementById('tarotGrid');
+
+        function handleDropdownChange(index, value, event) {
+            if (event) event.stopPropagation();
+            const card = tarotCards[index];
+
+            if (value === "__CUSTOM__") {
+                const input = prompt("請輸入自訂塔羅牌名稱：", card.customText || "");
+                if (input !== null && input.trim() !== "") {
+                    card.customText = input.trim();
+                    card.name = card.customText;
+                }
+            } else {
+                card.name = value;
+            }
+            renderGrid();
+        }
 
         function renderGrid() {
             gridContainer.innerHTML = '';
@@ -327,26 +384,52 @@
                 wrapper.className = `p3-counter-wrapper ${isMax}`;
                 wrapper.id = `wrapper-${index}`;
 
+                let nameHtml = `<span class="card-name">${card.name}</span>`;
+
+                // 最後兩格（isDropdown: true）渲染成下拉式選單
+                if (card.isDropdown) {
+                    const hasCustom = Boolean(card.customText) && card.name === card.customText;
+                    const currentVal = card.name || "";
+                    const optionsHtml = [
+                        `<option value="" ${currentVal === "" ? "selected" : ""}>☆☆☆</option>`,
+                        ...dropdownCardOptions.map(opt =>
+                            `<option value="${opt}" ${currentVal === opt && !hasCustom ? "selected" : ""}>${opt}</option>`
+                        ),
+                        card.customText
+                            ? `<option value="${card.customText}" ${hasCustom ? "selected" : ""}>${card.customText}（自訂）</option>`
+                            : "",
+                        `<option value="__CUSTOM__">＋ 自訂輸入…</option>`
+                    ].join("");
+
+                    nameHtml = `
+                                <select class="card-select"
+                                    onclick="event.stopPropagation()"
+                                    onchange="handleDropdownChange(${index}, this.value, event)">
+                                    ${optionsHtml}
+                                </select>
+                            `;
+                }
+
                 wrapper.innerHTML = `
-                        <button class="btn-triangle" onclick="updateCount(${index}, -1)">
-                            <svg class="triangle-icon" viewBox="0 0 24 24">
-                                <polygon points="17,4 6,12 17,20"/>
-                            </svg>
-                        </button>
+                                <button class="btn-triangle" onclick="updateCount(${index}, -1)">
+                                    <svg class="triangle-icon" viewBox="0 0 24 24">
+                                        <polygon points="17,4 6,12 17,20"/>
+                                    </svg>
+                                </button>
 
-                        <div class="p3-texture-box" onclick="updateCount(${index}, 1)">
-                            <div class="p3-content">
-                                <span class="card-name">${card.name}</span>
-                                <span class="card-num-plain" id="num-${index}">${count}</span>
-                            </div>
-                        </div>
+                                <div class="p3-texture-box" onclick="updateCount(${index}, 1)">
+                                    <div class="p3-content">
+                                        ${nameHtml}
+                                        <span class="card-num-plain" id="num-${index}">${count}</span>
+                                    </div>
+                                </div>
 
-                        <button class="btn-triangle" onclick="updateCount(${index}, 1)">
-                            <svg class="triangle-icon" viewBox="0 0 24 24">
-                                <polygon points="7,4 18,12 7,20"/>
-                            </svg>
-                        </button>
-                    `;
+                                <button class="btn-triangle" onclick="updateCount(${index}, 1)">
+                                    <svg class="triangle-icon" viewBox="0 0 24 24">
+                                        <polygon points="7,4 18,12 7,20"/>
+                                    </svg>
+                                </button>
+                            `;
                 gridContainer.appendChild(wrapper);
             });
         }
